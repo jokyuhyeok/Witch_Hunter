@@ -272,6 +272,9 @@ def answer_node(state: GameState) -> GameState:
     )
 
     response = llm_respond.invoke(prompt)
+    print("[prompt]", prompt)
+    print(f"[prompt_check] 찾은 기억: {memory_text!r} / 프롬프트에 포함: {bool(memory_text) and memory_text in prompt}")
+    print("[token]", response.response_metadata.get("token_usage"))
     reply_text = response.content.strip()
     state.response = reply_text
     npc_state.add_history(npc, f"플레이어: {question}\n{npc}: {reply_text}")
