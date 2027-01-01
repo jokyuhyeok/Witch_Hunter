@@ -17,24 +17,21 @@ from chromadb.config import Settings
 client = chromadb.Client(Settings(anonymized_telemetry=False))
 collection = client.get_or_create_collection(name="memory")
 
-# ✅ setup.json에 있는 사회자 기억을 memory에 등록 (한 번만 수행)
-with open("setup.json", "r", encoding="utf-8") as f:
-    data = json.load(f)
-    village_desc = data.get("setup", {}).get("village", "")
-    event_desc = data.get("setup", {}).get("event", "")
+# ✅ 마을·사건 설명을 사회자 기억으로 등록 (서버 시작 시, 새 게임 생성 시 호출)
+def register_world_memory():
+    with open("setup.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
 
-    if village_desc:
-        collection.add(
-            documents=[f"사회자: {village_desc}"],
-            metadatas=[{"npc": "사회자"}],
-            ids=["world_village"]
-        )
-    if event_desc:
-        collection.add(
-            documents=[f"사회자: {event_desc}"],
-            metadatas=[{"npc": "사회자"}],
-            ids=["world_event"]
-        )
+    world = {"world_village": data.get("village", ""), "world_event": data.get("event", "")}
+    for memory_id, text in world.items():
+        if text:
+            collection.upsert(
+                documents=[f"사회자: {text}"],
+                metadatas=[{"npc": "사회자"}],
+                ids=[memory_id]
+            )
+
+register_world_memory()
 
 # 상태 클래스 정의
 class GameState(BaseModel):
@@ -285,6 +282,10 @@ def answer_node(state: GameState) -> GameState:
 
 # --- Node 5: Answer Storation --- 
 def memory_store_node(state: GameState) -> GameState:
+    # 거절된 질문의 안내 문구는 NPC가 한 말이 아니므로 저장하지 않음
+    if not state.allowed:
+        return state.dict()
+
     npc = state.npc
     content = state.input if npc == "사회자" else state.response
 

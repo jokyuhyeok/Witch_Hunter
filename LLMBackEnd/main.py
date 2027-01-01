@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from graph_flow import response_graph
+from graph_flow import response_graph, register_world_memory
 from npc_agents.npc_route_planner import plan_full_game_data
 from evidence_submit import evidence_graph
 from npc_agents.npc_last_statement import generate_final_statements_from_setup
@@ -100,6 +100,8 @@ async def generate_setup():
         if not setup:
             with open("setup.json", "r", encoding="utf-8") as f:
                 setup = json.load(f)
+
+        register_world_memory()
 
         return {
             "message": "사건 및 용의자 설정 생성 완료",
