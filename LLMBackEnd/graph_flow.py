@@ -4,7 +4,7 @@ import uuid
 from typing import Optional
 from pydantic import BaseModel
 from langchain_core.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
+from llm_config import make_llm, MODEL_MAIN, MODEL_LIGHT
 from langgraph.graph import StateGraph
 from npc_agents.create_agents import BEHAVIOR_DESC, EMOTION_DESC
 from npc_agents.create_agents import TONE_STYLE
@@ -46,18 +46,10 @@ class GameState(BaseModel):
 
 # LLM 초기화
 # 일반 필터링/상태 체크용 (GPT-3.5)
-llm = ChatOpenAI(  
-    model="gpt-3.5-turbo",
-    temperature=0.5,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_LIGHT, temperature=0.5)
 
 # 자연스러운 응답 전용 (GPT-4)
-llm_respond = ChatOpenAI(  
-    model="gpt-4",
-    temperature=0.5,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm_respond = make_llm(MODEL_MAIN, temperature=0.5)
 
 # --- 프롬프트 로딩 ---
 filter_input_prompt = PromptTemplate.from_template(

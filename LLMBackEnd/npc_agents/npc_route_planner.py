@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from llm_config import make_llm, MODEL_LIGHT
 from langchain_core.prompts import PromptTemplate
 import chromadb
 from chromadb.config import Settings
@@ -11,11 +11,7 @@ from chromadb.config import Settings
 load_dotenv()
 
 # LLM 설정
-llm = ChatOpenAI(
-    model="gpt-3.5-turbo",
-    temperature=0.9,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_LIGHT, temperature=0.9)
 
 # 프롬프트 템플릿 로드
 route_prompt = PromptTemplate.from_template(

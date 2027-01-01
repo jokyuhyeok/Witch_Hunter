@@ -1,15 +1,11 @@
 import os
 import json
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from llm_config import make_llm, MODEL_LIGHT
 
 load_dotenv()
 
-llm = ChatOpenAI(
-    model="gpt-3.5-turbo",
-    temperature=0.7,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_LIGHT, temperature=0.7)
 
 def generate_chief_statement() -> str:
     # setup.json 로드

@@ -3,16 +3,12 @@ import json
 from dotenv import load_dotenv
 from typing import TypedDict
 from langchain.prompts import PromptTemplate
-from langchain.chat_models import ChatOpenAI
+from llm_config import make_llm, MODEL_LIGHT
 from langgraph.graph import StateGraph
 
 load_dotenv()
 
-llm = ChatOpenAI(
-    model="gpt-3.5-turbo",
-    temperature=0.9,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_LIGHT, temperature=0.9)
 
 # 상태 저장용 타입
 class GameState(TypedDict):

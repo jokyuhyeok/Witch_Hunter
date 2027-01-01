@@ -2,16 +2,12 @@ import os
 import json
 import random
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from llm_config import make_llm, MODEL_MAIN
 from collections import defaultdict
 
 load_dotenv()
 
-llm = ChatOpenAI(
-    model="gpt-4",
-    temperature=0.9,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_MAIN, temperature=0.9)
 
 def load_prompt(file_path: str) -> str:
     with open(file_path, "r", encoding="utf-8") as f:

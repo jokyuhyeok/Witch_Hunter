@@ -1,16 +1,12 @@
 import json
 import os
-from langchain_openai import ChatOpenAI
+from llm_config import make_llm, MODEL_LIGHT
 from langchain_core.prompts import PromptTemplate
 import chromadb
 from chromadb.config import Settings
 
 # LLM 설정
-llm = ChatOpenAI(
-    model="gpt-3.5-turbo",
-    temperature=0.7,
-    openai_api_key=os.getenv("OPENAI_API_KEY")
-)
+llm = make_llm(MODEL_LIGHT, temperature=0.7)
 
 # 벡터 DB 설정
 client = chromadb.Client(Settings(anonymized_telemetry=False))
